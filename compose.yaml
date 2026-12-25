@@ -60,7 +60,10 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=traefik_idp"
-      - "traefik.http.routers.pocket-id.rule=Host(`${POCKET_ID_HOST}`)"
+      # excluded here so the admin API stays closed if ip-admin is missing; Pocket ID decodes %2f, but Traefik does not
+      - "traefik.http.routers.pocket-id.rule=Host(`${POCKET_ID_HOST}`) && !PathRegexp(`(?i)^/api(/|%2f)admin`)"
+      - "traefik.http.routers.pocket-id-admin.rule=Host(`${POCKET_ID_HOST}`) && PathRegexp(`(?i)^/api(/|%2f)admin`)"
+      - "traefik.http.routers.pocket-id-admin.middlewares=ip-admin@file"
     volumes:
       - pocket_id_data:/app/data
   oauth2-proxy:

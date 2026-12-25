@@ -31,9 +31,13 @@ OAUTH2_PROXY_CLIENT_ID=unset OAUTH2_PROXY_CLIENT_SECRET=unset \
 8. Pocket IDの管理画面で以下を作成し、表示されたclient ID/secretを.envに設定する
    - グループ: `admin`。管理者を所属させる。`oidc-admin`はIDトークンの`groups`クレームにこの名前があるかで判定する
    - OIDCクライアント: 名前は`oauth2-proxy`、PKCEを有効、許可するグループは`admin`。Callback URLは`oidc-admin`を付けるアプリのホストごとに`https://<アプリのホスト>/_oauth2/callback`（アプリを追加するたびに足す）
-9. 管理者が登録できたことを確認してから、制限を外してすべて起動する
+9. 管理者が登録できたことを確認してから、ホスト全体の制限を外してすべて起動する（管理APIの制限は残る）
 ```bash
 docker compose up -d
+```
+10. `ip-admin`で許可していない回線から管理APIを開き、すべて403になることを確認する。401なら制限が効いておらず、404なら`ip-admin.yml`がない。許可した回線からは401になる
+```bash
+curl -s -o /dev/null -w '%{http_code} %{url_effective}\n' 'https://<POCKET_ID_HOST>/{api/admin,api%2fadmin,api/%61dmin}/users'
 ```
 
 ## traefik dashboard
@@ -120,7 +124,7 @@ labels:
 ## Pocket ID
 アプリケーション設定は管理画面ではなく`compose.yaml`の`environment`で管理している（`UI_CONFIG_DISABLED=true`）。設定項目は[公式ドキュメント](https://pocket-id.org/docs/configuration/environment-variables)を参照。
 
-Pocket IDの管理画面と一般ユーザーの画面は同じアプリ・同じ`/api`なので、パスでの制限は効かない。管理者の数を絞って守る。
+管理API（`/api/admin/`以下）は`ip-admin`で制限している。許可していないIPアドレスからは、管理画面のページは開くが、データの取得と変更は403になる。サインインとOIDCのパスは制限しない。
 
 ### パスキーを紛失したとき
 1. 管理者が管理画面で該当ユーザーのワンタイムアクセスリンクを発行し、本人に渡す
