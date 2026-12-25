@@ -1,4 +1,4 @@
-# Until the first administrator is registered, whoever opens /setup becomes one, so the whole host is limited to ip-admin
+# Until the first administrator is registered, whoever opens /signup/setup becomes one, so the whole host is limited to ip-admin
 services:
   pocket-id:
     labels:

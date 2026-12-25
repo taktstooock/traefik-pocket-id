@@ -3,7 +3,7 @@ Traefikはconfigurationが分散してて、自動でいいかんじにプロキ
 もろもろ実験用。
 
 ## setup
-1. letsencrypt volumeとPocket IDのdata volumeをマウントするディレクトリを作成
+1. letsencrypt volumeとPocket IDのdata volumeをマウントするディレクトリを作成。Pocket IDはuid 65532で動くので、data volumeのディレクトリは`sudo chown -R 65532:65532 <ディレクトリ>`で所有者を合わせる
 2. DNSをサーバーに向けておく（アプリのホストと`POCKET_ID_HOST`）。IPv6でも受けるならAAAAレコードも追加する。IPv6にはDocker Engine 28以降（`gw_priority`のため）と、daemonの`ip6tables`有効（27以降の既定）が必要
 3. .envファイル, basic-adminsファイル, ip-admin.ymlファイルを作成
 ```bash
@@ -22,12 +22,12 @@ sudo ./docker_network_setup.sh
 > [!WARNING]
 > traefik_network_*に参加したコンテナへは外部からアクセスされ得る。
 > いずれも最低限必要なコンテナのみを参加させるよう十分注意すること。
-6. Pocket IDを、`ip-admin`でホスト全体を管理者の送信元IPに制限して起動する。最初の管理者が登録されるまでは、`/setup`を開いた人が誰でも管理者になれるため。oauth2-proxyはまだ起動しないので、client ID/secretには仮の値を渡す
+6. Pocket IDを、`ip-admin`でホスト全体を管理者の送信元IPに制限して起動する。最初の管理者が登録されるまでは、`/signup/setup`を開いた人が誰でも管理者になれるため。oauth2-proxyはまだ起動しないので、client ID/secretには仮の値を渡す
 ```bash
 OAUTH2_PROXY_CLIENT_ID=unset OAUTH2_PROXY_CLIENT_SECRET=unset \
   docker compose -f compose.yaml -f compose.setup.yaml up -d traefik pocket-id
 ```
-7. `https://<POCKET_ID_HOST>/setup`で最初の管理者を登録する
+7. `https://<POCKET_ID_HOST>/signup/setup`で最初の管理者を登録する
 8. Pocket IDの管理画面で以下を作成し、表示されたclient ID/secretを.envに設定する
    - グループ: `admin`。管理者を所属させる。`oidc-admin`はIDトークンの`groups`クレームにこの名前があるかで判定する
    - OIDCクライアント: 名前は`oauth2-proxy`、PKCEを有効、許可するグループは`admin`。Callback URLは`oidc-admin`を付けるアプリのホストごとに`https://<アプリのホスト>/_oauth2/callback`（アプリを追加するたびに足す）
