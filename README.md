@@ -3,7 +3,7 @@ Traefikはconfigurationが分散してて、自動でいいかんじにプロキ
 もろもろ実験用。
 
 ## setup
-1. letsencrypt volumeとPocket IDのdata volumeをマウントするディレクトリを作成
+1. letsencrypt volumeとPocket IDのdata volumeをマウントするディレクトリを作成。Pocket IDはuid 65532で動くので、data volumeのディレクトリは`sudo chown -R 65532:65532 <ディレクトリ>`で所有者を合わせる
 2. DNSをサーバーに向けておく（アプリのホストと`POCKET_ID_HOST`）。IPv6でも受けるならAAAAレコードも追加する。IPv6にはDocker Engine 28以降（`gw_priority`のため）と、daemonの`ip6tables`有効（27以降の既定）が必要
 3. .envファイル, basic-adminsファイル, ip-admin.ymlファイルを作成
 ```bash
